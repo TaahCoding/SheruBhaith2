@@ -1,0 +1,55 @@
+# ============= Unity generated =============
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+[Mm]emoryCaptures/
+[Pp]rojectSettings/ProjectVersion.txt
+[Pp]rojectSettings/GraphicsSettings.asset.bak
+*.csproj
+*.sln
+*.suo
+*.tmp
+*.csi
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.user
+*.userprefs
+*.unityproj
+*.umbrella
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.ipa
+*.apk.1
+*.aab.1
+
+# ============= IDE =============
+.idea/
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============= Git =============
+*~
+*.orig
+*.rej
+*.bak
+.~lock.*
+
+# ============= OS =============
+Thumbs.db
+ehthumbs.db
+Desktop.ini
