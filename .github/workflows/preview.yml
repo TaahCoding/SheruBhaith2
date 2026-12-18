@@ -1,0 +1,55 @@
+name: Android screenshot test
+on:
+  push:
+    branches: [bhc-android-preview-50242690719]
+    paths: [.github/workflows/preview.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50242690719
+          name: SheruBhai-Thug-Life-BHC-Games-v1.0.0-APK
+          path: input
+      - name: Launch APK and take screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir shots
+          apk=$(find input -name '*.apk' -print -quit)
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$aapt" dump badging "$apk" > badging.txt
+          grep -E '^(package:|application-label:|native-code:|launchable-activity:)' badging.txt
+          pkg=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" badging.txt)
+          [[ "$pkg" =~ ^[a-zA-Z0-9_.]+$ ]]
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          img='system-images;android-31;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$img" >/dev/null
+          echo no | avdmanager create avd -n preview -k "$img" -d pixel_2
+          emulator -avd preview -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -camera-back none -camera-front none >emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell getprop ro.product.cpu.abilist
+          adb shell input keyevent 82
+          adb install -g "$apk"
+          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
+          for i in 1 2 3 4; do
+            sleep 12
+            adb shell pidof "$pkg" || { adb logcat -d -t 100 Unity:E AndroidRuntime:E DEBUG:E '*:S'; exit 1; }
+            adb shell dumpsys window | grep -m1 mCurrentFocus || true
+            adb exec-out screencap -p > "shots/screen-$i.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-screenshots
+          path: shots/*.png
+          if-no-files-found: error
+          retention-days: 7
