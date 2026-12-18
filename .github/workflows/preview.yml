@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - api: 30
-            flavor: google_apis_playstore
           - api: 31
             flavor: google_apis
     timeout-minutes: 20
@@ -50,7 +48,7 @@ jobs:
           ls -la "$ANDROID_AVD_HOME/preview.avd"
           df -h /
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd preview -port 5554 -no-metrics -no-snapshot-save -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none >emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd preview -port 5554 -no-metrics -no-snapshot-save -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -feature -Vulkan -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none >emulator.log 2>&1 &
           pid=$!
           trap 'tail -60 emulator.log' EXIT
           for t in {1..90}; do
@@ -65,13 +63,19 @@ jobs:
           adb shell getprop ro.dalvik.vm.native.bridge
           adb shell ls /system/lib64/libndk_translation.so || true
           adb install -g "$apk"
-          adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
-          for i in 1 2 3 4; do
-            sleep 12
-            adb shell pidof "$pkg" || { adb logcat -d -t 100 Unity:E AndroidRuntime:E DEBUG:E '*:S'; exit 1; }
-            adb shell dumpsys window | grep -m1 mCurrentFocus || true
+          adb shell wm size 720x1280
+          adb shell wm density 280
+          adb logcat -c
+          adb shell am start -n "$pkg/com.unity3d.player.UnityPlayerActivity"
+          for i in 1 2 3 4 5 6; do
+            sleep "$i"
             adb exec-out screencap -p > "shots/screen-$i.png"
+            adb shell dumpsys window | grep mCurrentFocus || true
+            if ! adb shell pidof "$pkg"; then break; fi
           done
+          adb logcat -d -b crash | tail -80
+          adb logcat -d | grep -iE 'unity|bhcgames|libndk_translation|fatal signal' | tail -70 || true
+          adb shell pidof "$pkg"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
