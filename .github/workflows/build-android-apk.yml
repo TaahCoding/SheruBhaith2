@@ -1,13 +1,13 @@
-name: Build Android APK (Sheru Bhai AURA CITY)
+name: Build Android APK (Sheru Bhai Thug Life)
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, bhc-games-thug-life-v1 ]
 
 jobs:
   build-android:
-    name: Build Android Dev APK
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,7 +23,7 @@ jobs:
           restore-keys: |
             Library-Android-
 
-      - name: Build Unity Project & Android APK
+      - name: Build Unity Project and Android APK
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -33,13 +33,13 @@ jobs:
           unityVersion: 6000.0.23f1
           targetPlatform: Android
           projectPath: .
-          buildName: SheruBhai_AuraCity_Dev
+          buildName: SheruBhai_ThugLife_v1.0.0
           androidExportType: androidPackage
           buildMethod: AuraCity.Editor.AuraCityPrototypeBuilder.BuildAndroidCI
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SheruBhai-AuraCity-Android-APK
+          name: SheruBhai-Thug-Life-BHC-Games-v1.0.0-APK
           path: build/Android/*.apk
           if-no-files-found: error
