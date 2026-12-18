@@ -32,9 +32,15 @@ jobs:
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           img='system-images;android-33;google_apis;x86_64'
           sdkmanager --install 'emulator' "$img" >/dev/null
-          echo no | avdmanager create avd -n preview -k "$img" -d pixel_2
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-home"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n preview -k "$img" -d pixel_2 -p "$ANDROID_AVD_HOME/preview.avd"
+          if [[ ! -f "$ANDROID_AVD_HOME/preview.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s/preview.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/preview.ini"
+          fi
+          ls -la "$ANDROID_AVD_HOME/preview.avd"
           df -h /
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
           adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd preview -port 5554 -no-metrics -no-snapshot-save -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -camera-back none -camera-front none >emulator.log 2>&1 &
           pid=$!
