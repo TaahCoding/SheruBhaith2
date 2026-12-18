@@ -14,15 +14,15 @@ PlayerSettings:
   allowedAutoRotateToLandscapeRight: 1
   allowedAutoRotateToLandscapeLeft: 1
   useOSAutorotation: 1
-  companyName: AuraCityStudios
-  productName: Sheru Bhai AURA CITY
+  companyName: BHC Games
+  productName: Sheru Bhai Thug Life
   defaultScreenWidth: 1920
   defaultScreenHeight: 1080
   runInBackground: 1
   activeInputHandler: 2
   applicationIdentifier:
-    Android: com.auracitystudios.sherubhai
-    Standalone: com.auracitystudios.sherubhai
+    Android: com.bhcgames.sherubhaithuglife
+    Standalone: com.bhcgames.sherubhaithuglife
   AndroidMinSdkVersion: 24
   AndroidTargetSdkVersion: 0
   AndroidTargetArchitectures: 2
@@ -30,6 +30,6 @@ PlayerSettings:
     Android: 1
   mobileMTRendering:
     Android: 1
-  bundleVersion: 0.1.0
+  bundleVersion: 1.0.0
   AndroidBundleVersionCode: 1
   colorSpace: 1
